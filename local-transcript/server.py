@@ -27,7 +27,7 @@ def video_id(url):
     return vid
 
 def ydl_info(url):
-    opts = {"quiet": True, "no_warnings": True, "skip_download": True, "noplaylist": True}
+    opts = {"quiet": True, "no_warnings": True, "skip_download": True, "noplaylist": True, "extractor_args": {"youtube": {"player_client": ["android", "ios", "web"]}}}
     with YoutubeDL(opts) as ydl:
         return ydl.extract_info(url, download=False)
 
@@ -100,6 +100,7 @@ def transcript():
         with tempfile.TemporaryDirectory() as td:
             opts = {
                 "quiet": True, "no_warnings": True, "skip_download": True, "noplaylist": True,
+                "extractor_args": {"youtube": {"player_client": ["android", "ios", "web"]}},
                 "outtmpl": str(Path(td) / "%(id)s.%(ext)s"),
                 "subtitleslangs": [lang], "subtitlesformat": "vtt/best",
                 "writesubtitles": track_type in ("best", "creator"),
