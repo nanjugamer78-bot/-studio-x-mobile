@@ -203,7 +203,7 @@ function analyzeTranscript(){
   const peak=nearby.reduce((best,x)=>x.rawScore>best.rawScore?x:best,cue);
   const support=nearby.filter(x=>x.rawScore>0).length;
   const strength=peak.rawScore+Math.min(1,support*.15);
-  const score=Math.max(1,Math.min(5,Math.round((1+4*Math.log1p(strength)/Math.log1p(15))*10)/10));
+  const score=Math.max(1,Math.min(5,Math.round((1+Math.min(4,strength/7))*10)/10));
   let start=Math.max(0,peak.time-target*.35),end=peak.time+target*.65;
   if(videoDuration>0){end=Math.min(end,videoDuration);start=Math.max(0,Math.min(start,end-target));}
   selected.push({...peak,score,start,end,label:peak.label+(support>1?" · supported by nearby captions":"")});
