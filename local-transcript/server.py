@@ -122,4 +122,4 @@ def transcript():
 
 if __name__ == "__main__":
     print("Studio X local transcript engine: http://127.0.0.1:8765")
-    app.run(host="127.0.0.1", port=8765, debug=False)
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", "8765")), debug=False)
