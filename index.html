@@ -1,214 +1,96 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Studio X</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#090b12;color:#fff;font-family:Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#090b12;color:#fff;font-family:Arial,sans-serif}
 header{padding:20px;border-bottom:1px solid #292d3d;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:21px;font-weight:bold;letter-spacing:2px}.logo span{color:#a78bfa}
-.status{color:#72e6a7;font-size:12px}
-main{max-width:850px;margin:auto;padding:22px}
-.hero{padding:35px 0}.tag{color:#a78bfa;font-size:11px;letter-spacing:2px}
-h1{font-size:38px;line-height:1.15}h1 span{color:#a78bfa}
-.muted{color:#9299aa;line-height:1.6}
+.logo{font-size:21px;font-weight:bold;letter-spacing:2px}.logo span{color:#a78bfa}.status{color:#72e6a7;font-size:12px}
+main{max-width:850px;margin:auto;padding:22px}.hero{padding:35px 0}.tag{color:#a78bfa;font-size:11px;letter-spacing:2px}
+h1{font-size:38px;line-height:1.15}h1 span{color:#a78bfa}.muted{color:#9299aa;line-height:1.6}
 .panel{background:#141827;border:1px solid #292f43;border-radius:16px;padding:20px;margin:18px 0}
-h2{font-size:17px;margin:10px 0 18px}
-label{display:block;font-size:13px;color:#c2c6d3;margin:18px 0 8px}
+h2{font-size:17px;margin:10px 0 18px}label{display:block;font-size:13px;color:#c2c6d3;margin:18px 0 8px}
 input,select,textarea{width:100%;padding:14px;background:#0a0d17;color:white;border:1px solid #343b50;border-radius:9px;font-size:14px}
 button{padding:14px;border:0;border-radius:9px;background:linear-gradient(100deg,#7049d8,#a06af8);color:white;font-weight:bold;width:100%;margin-top:14px;font-size:14px}
-button:disabled{opacity:.45}
-.preview{width:100%;aspect-ratio:16/9;background:#090b12;border-radius:10px;overflow:hidden;margin-top:16px}
-#player{width:100%;height:100%}#player iframe{width:100%;height:100%;border:0}
-.hidden{display:none}.note{font-size:12px;color:#858da1;line-height:1.6}
-#message,#playerStatus{font-size:13px;margin-top:12px;line-height:1.5}
+button.secondary{background:#252b40;border:1px solid #414a65}button:disabled{opacity:.45}
+.modeGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.modeCard{background:#0d1120;border:1px solid #343b50;border-radius:12px;padding:15px;cursor:pointer}
+.modeCard.active{border-color:#a78bfa;background:#1b1830}.modeCard strong{display:block;margin-bottom:7px}.modeCard small{color:#9299aa;line-height:1.5}
+.preview{width:100%;aspect-ratio:16/9;background:#090b12;border-radius:10px;overflow:hidden;margin-top:16px}#player{width:100%;height:100%}
+.hidden{display:none!important}.note{font-size:12px;color:#858da1;line-height:1.6}
+#message,#playerStatus,#researchResult,#clipResult{font-size:13px;margin-top:12px;line-height:1.6}
 .metrics{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;color:#b9c0d2;font-size:12px}
 .moment{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #292f43;font-size:13px}
 .moment button{width:auto;margin:0;padding:8px 12px;font-size:12px}
-#moments{margin-top:10px}
+input[type=file]{padding:10px}.checkline{display:flex;align-items:flex-start;gap:10px;font-size:12px;color:#b9c0d2;line-height:1.5;margin-top:14px}.checkline input{width:auto;margin-top:2px}
+@media(max-width:520px){.modeGrid{grid-template-columns:1fr}h1{font-size:32px}}
 </style>
 </head>
 <body>
 <header><div class="logo">✦ STUDIO <span>X</span></div><div class="status">● MOBILE EDITION</div></header>
 <main>
-<section class="hero"><div class="tag">AI VIDEO PRODUCTION STUDIO</div><h1>Turn long videos into <span>Shorts.</span></h1><p class="muted">Paste a YouTube link. Review moments. Build your clip plan.</p></section>
+<section class="hero"><div class="tag">AI VIDEO PRODUCTION STUDIO</div><h1>Turn long videos into <span>Shorts.</span></h1><p class="muted">Research public videos or create clips from footage you are authorized to use.</p></section>
 <section class="panel">
-<h2>01. YouTube video source</h2>
-<label for="youtubeUrl">YouTube URL</label>
-<input id="youtubeUrl" type="url" placeholder="https://www.youtube.com/watch?v=...">
-<button onclick="checkVideo()">CHECK VIDEO LINK</button>
-<div id="message"></div>
+<h2>01. Choose your workflow</h2>
+<div class="modeGrid">
+<div class="modeCard active" id="researchChoice" onclick="setMode('research')"><strong>🔎 Public-video research</strong><small>Study a YouTube video, review its details and find candidate moments from a timestamped transcript.</small></div>
+<div class="modeCard" id="clipChoice" onclick="setMode('clip')"><strong>✂️ Full clipping studio</strong><small>Prepare clips from a video file you own, licensed, or are otherwise allowed to edit.</small></div>
+</div>
+</section>
+<section class="panel" id="researchPanel">
+<h2>02. Public-video research</h2>
+<label for="youtubeUrl">YouTube URL</label><input id="youtubeUrl" type="url" placeholder="https://www.youtube.com/watch?v=...">
+<button onclick="checkVideo()">LOAD YOUTUBE PLAYER</button><div id="message"></div>
 <div id="previewBox" class="preview hidden"><div id="player"></div></div>
 <div id="playerStatus" class="note">Player not connected.</div>
 <div class="metrics"><span>Duration: <b id="videoDuration">—</b></span><span>Position: <b id="videoTime">00:00</b></span><span>Playback: <b id="playState">—</b></span></div>
-<button id="markButton" onclick="markMoment()" disabled>＋ MARK THIS MOMENT</button>
-<p class="note">Markers save timestamps only. The embedded player does not give Studio X access to the video's raw picture or audio.</p>
+<button id="markButton" class="secondary" onclick="markMoment()" disabled>＋ MANUALLY MARK MOMENT</button>
+<label for="transcript">Timestamped transcript or notes (optional)</label>
+<textarea id="transcript" rows="6" placeholder="Paste text with timestamps, one entry per line. Example:
+00:01:24 The player makes an incredible comeback!
+00:03:10 A surprising twist changes the match.
+01:12 Funny reaction from the host."></textarea>
+<button onclick="analyzeTranscript()">FIND CANDIDATE MOMENTS</button>
+<div id="researchResult" class="note">Automatic transcript retrieval is not connected. You can paste timestamped text you are allowed to use.</div>
 <div id="moments"></div>
 </section>
-<section class="panel">
-<h2>02. Clipping settings</h2>
-<label for="mode">Video category</label>
-<select id="mode"><option>Gaming</option><option>Podcast</option><option>Entertainment</option><option>Education</option><option>Vlog</option><option>Other</option></select>
-<label for="duration">Clip duration</label>
-<select id="duration"><option>15-30 seconds</option><option selected>30-60 seconds</option><option>60-90 seconds</option><option>90-180 seconds</option></select>
-<label for="count">Number of clips</label>
-<select id="count"><option>3</option><option selected>5</option><option>10</option><option>15</option><option>20</option></select>
-<label for="quality">Export quality</label>
-<select id="quality"><option>720p</option><option selected>1080p</option><option>1440p</option><option>4K</option></select>
-<label for="instructions">AI clipping instructions</label>
-<textarea id="instructions" rows="4" placeholder="Example: Find epic kills, clutch moments, funny reactions and exciting gameplay."></textarea>
+<section class="panel hidden" id="clipPanel">
+<h2>02. Full clipping studio</h2>
+<p class="muted">Choose an original video file already on your device, or a file you are authorized to edit. This does not download the YouTube video.</p>
+<label for="sourceFile">Authorized video file</label><input id="sourceFile" type="file" accept="video/*" onchange="showFile()">
+<div id="fileStatus" class="note">No video file selected.</div>
+<label class="checkline"><input id="rightsConfirm" type="checkbox"><span>I own this footage, have a license, or otherwise have the legal right to edit and export it.</span></label>
+<button onclick="prepareClipMode()">PREPARE CLIPPING PROJECT</button>
+<div id="clipResult" class="note">The local-file processing and MP4 rendering engine still needs to be connected.</div>
 </section>
 <section class="panel">
-<h2>03. Your production plan</h2>
-<p class="muted">Video: <span id="planVideo">Not selected</span></p>
-<p class="muted">Category: <span id="planMode">Gaming</span></p>
-<p class="muted">Clips: <span id="planCount">5</span></p>
-<p class="muted">Duration: <span id="planDuration">30-60 seconds</span></p>
-<p class="muted">Quality: <span id="planQuality">1080p</span></p>
-<button onclick="createPlan()">CREATE PRODUCTION PLAN</button>
-<div id="planMessage" class="note"></div>
+<h2>03. Clipping settings</h2>
+<label for="mode">Video category</label><select id="mode"><option>Gaming</option><option>Podcast</option><option>Entertainment</option><option>Education</option><option>Vlog</option><option>Other</option></select>
+<label for="duration">Clip duration</label><select id="duration"><option>15-30 seconds</option><option selected>30-60 seconds</option><option>60-90 seconds</option><option>90-180 seconds</option></select>
+<label for="count">Number of clips</label><select id="count"><option>3</option><option selected>5</option><option>10</option><option>15</option><option>20</option></select>
+<label for="quality">Export quality</label><select id="quality"><option>720p</option><option selected>1080p</option><option>1440p</option><option>4K</option></select>
+<label for="instructions">AI clipping instructions</label><textarea id="instructions" rows="3" placeholder="Example: Find epic kills, clutch moments, funny reactions and exciting gameplay."></textarea>
+<button onclick="createPlan()">SAVE PRODUCTION SETTINGS</button><div id="planMessage" class="note"></div>
 </section>
-<p class="note">Studio X Mobile – original application. Uses YouTube's official IFrame Player API. Automated visual/audio understanding and MP4 rendering are not connected yet.</p>
+<p class="note">Studio X is an independent project. Public playback is not permission to reuse someone else's video. YouTube's terms limit copying, modifying and automated access except where authorized or legally permitted. This build does not download or extract YouTube media.</p>
 </main>
 <script>
-let currentVideo = "";
-let player = null;
-let playerReady = false;
-let pendingVideo = "";
-let moments = [];
-let clockTimer = null;
-
-function getYouTubeId(value) {
-  try {
-    const url = new URL(value);
-    const host = url.hostname.replace(/^www\\./, "");
-    if (host === "youtu.be") return url.pathname.split("/").filter(Boolean)[0] || null;
-    if (["youtube.com","m.youtube.com","music.youtube.com"].includes(host)) {
-      if (url.pathname === "/watch") return url.searchParams.get("v");
-      const parts = url.pathname.split("/").filter(Boolean);
-      if (["shorts","embed","live"].includes(parts[0])) return parts[1] || null;
-    }
-    return null;
-  } catch { return null; }
-}
-
-function loadYouTubeAPI() {
-  if (window.YT && window.YT.Player) { onYouTubeIframeAPIReady(); return; }
-  if (document.getElementById("youtube-iframe-api")) return;
-  const tag = document.createElement("script");
-  tag.id = "youtube-iframe-api";
-  tag.src = "https://www.youtube.com/iframe_api";
-  document.head.appendChild(tag);
-}
-
-function onYouTubeIframeAPIReady() {
-  if (player) return;
-  player = new YT.Player("player", {
-    width:"100%", height:"100%", videoId:currentVideo || undefined,
-    playerVars:{playsinline:1,origin:window.location.origin},
-    events:{
-      onReady:function(){
-        playerReady = true;
-        document.getElementById("playerStatus").textContent = "YouTube player connected. Play the video to inspect timestamps.";
-        document.getElementById("markButton").disabled = false;
-        if (pendingVideo) { player.loadVideoById(pendingVideo); pendingVideo = ""; }
-        startClock();
-      },
-      onStateChange:function(event){ updatePlayerInfo(); },
-      onError:function(event){
-        document.getElementById("playerStatus").textContent = "YouTube player error (" + event.data + "). This video may not allow embedding or playback.";
-      }
-    }
-  });
-}
-
-function checkVideo() {
-  const value = document.getElementById("youtubeUrl").value.trim();
-  const id = getYouTubeId(value);
-  const message = document.getElementById("message");
-  if (!id || !/^[a-zA-Z0-9_-]{11}$/.test(id)) {
-    message.style.color="#ff7777";
-    message.textContent="Please enter a valid YouTube video URL.";
-    return;
-  }
-  currentVideo=id;
-  moments=[];
-  renderMoments();
-  document.getElementById("planVideo").textContent=id;
-  document.getElementById("previewBox").classList.remove("hidden");
-  message.style.color="#72e6a7";
-  message.textContent="Video ID recognized. Connecting the official YouTube player…";
-  document.getElementById("videoDuration").textContent="Loading…";
-  document.getElementById("videoTime").textContent="00:00";
-  if (playerReady && player) {
-    player.loadVideoById(id);
-  } else {
-    pendingVideo=id;
-    loadYouTubeAPI();
-  }
-}
-
-function formatTime(seconds) {
-  if (!Number.isFinite(seconds) || seconds < 0) seconds=0;
-  const s=Math.floor(seconds), h=Math.floor(s/3600), m=Math.floor((s%3600)/60), r=s%60;
-  return h ? String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(r).padStart(2,"0") : String(m).padStart(2,"0")+":"+String(r).padStart(2,"0");
-}
-
-function updatePlayerInfo() {
-  if (!playerReady || !player) return;
-  const duration=player.getDuration();
-  const time=player.getCurrentTime();
-  const state=player.getPlayerState();
-  document.getElementById("videoDuration").textContent=duration ? formatTime(duration) : "—";
-  document.getElementById("videoTime").textContent=formatTime(time);
-  const states={ "-1":"Not started","0":"Ended","1":"Playing","2":"Paused","3":"Buffering","5":"Ready" };
-  document.getElementById("playState").textContent=states[state] || "—";
-}
-
-function startClock() {
-  if (clockTimer) clearInterval(clockTimer);
-  clockTimer=setInterval(updatePlayerInfo,500);
-}
-
-function markMoment() {
-  if (!playerReady || !player || !currentVideo) return;
-  const time=player.getCurrentTime();
-  moments.push(time);
-  moments.sort(function(a,b){return a-b;});
-  renderMoments();
-}
-
-function renderMoments() {
-  const root=document.getElementById("moments");
-  root.innerHTML="";
-  moments.forEach(function(time,index){
-    const row=document.createElement("div");
-    row.className="moment";
-    const label=document.createElement("span");
-    label.textContent="Moment "+(index+1)+" · "+formatTime(time);
-    const jump=document.createElement("button");
-    jump.textContent="JUMP";
-    jump.onclick=function(){ if(playerReady) player.seekTo(time,true); };
-    row.appendChild(label); row.appendChild(jump); root.appendChild(row);
-  });
-  if (!moments.length) root.textContent="No moments marked yet.";
-}
-
-function createPlan() {
-  if (!currentVideo) {
-    document.getElementById("planMessage").textContent="First enter and check a YouTube link.";
-    return;
-  }
-  document.getElementById("planMode").textContent=document.getElementById("mode").value;
-  document.getElementById("planCount").textContent=document.getElementById("count").value;
-  document.getElementById("planDuration").textContent=document.getElementById("duration").value;
-  document.getElementById("planQuality").textContent=document.getElementById("quality").value;
-  document.getElementById("planMessage").textContent="Plan settings are displayed. Marked timestamps are available above; automatic AI analysis and MP4 rendering are still to be built.";
-}
-
+let currentVideo="",player=null,playerReady=false,pendingVideo="",moments=[],clockTimer=null,selectedMode="research";
+function setMode(mode){selectedMode=mode;document.getElementById("researchPanel").classList.toggle("hidden",mode!=="research");document.getElementById("clipPanel").classList.toggle("hidden",mode!=="clip");document.getElementById("researchChoice").classList.toggle("active",mode==="research");document.getElementById("clipChoice").classList.toggle("active",mode==="clip");}
+function getYouTubeId(value){try{const url=new URL(value),host=url.hostname.replace(/^www\./,"");if(host==="youtu.be")return url.pathname.split("/").filter(Boolean)[0]||null;if(["youtube.com","m.youtube.com","music.youtube.com"].includes(host)){if(url.pathname==="/watch")return url.searchParams.get("v");const p=url.pathname.split("/").filter(Boolean);if(["shorts","embed","live"].includes(p[0]))return p[1]||null;}return null;}catch{return null;}}
+function loadYouTubeAPI(){if(window.YT&&window.YT.Player){onYouTubeIframeAPIReady();return;}if(document.getElementById("youtube-iframe-api"))return;const s=document.createElement("script");s.id="youtube-iframe-api";s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s);}
+function onYouTubeIframeAPIReady(){if(player)return;player=new YT.Player("player",{width:"100%",height:"100%",videoId:currentVideo||undefined,playerVars:{playsinline:1,origin:window.location.origin},events:{onReady:function(){playerReady=true;document.getElementById("playerStatus").textContent="YouTube player connected. Playback timestamps are available.";document.getElementById("markButton").disabled=false;if(pendingVideo){player.loadVideoById(pendingVideo);pendingVideo="";}startClock();},onStateChange:updatePlayerInfo,onError:function(e){document.getElementById("playerStatus").textContent="YouTube player error ("+e.data+"). This video may not allow embedding or playback.";}}});}
+function checkVideo(){const id=getYouTubeId(document.getElementById("youtubeUrl").value.trim()),msg=document.getElementById("message");if(!id||!/^[a-zA-Z0-9_-]{11}$/.test(id)){msg.style.color="#ff7777";msg.textContent="Please enter a valid YouTube video URL.";return;}currentVideo=id;moments=[];renderMoments();document.getElementById("previewBox").classList.remove("hidden");msg.style.color="#72e6a7";msg.textContent="Video ID recognized. Connecting official YouTube player…";document.getElementById("videoDuration").textContent="Loading…";if(playerReady&&player)player.loadVideoById(id);else{pendingVideo=id;loadYouTubeAPI();}}
+function fmt(n){n=Math.max(0,Math.floor(Number(n)||0));const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return h?String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0"):String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");}
+function updatePlayerInfo(){if(!playerReady||!player)return;const d=player.getDuration(),t=player.getCurrentTime(),s=player.getPlayerState();document.getElementById("videoDuration").textContent=d?fmt(d):"—";document.getElementById("videoTime").textContent=fmt(t);document.getElementById("playState").textContent=({"-1":"Not started","0":"Ended","1":"Playing","2":"Paused","3":"Buffering","5":"Ready"})[s]||"—";}
+function startClock(){if(clockTimer)clearInterval(clockTimer);clockTimer=setInterval(updatePlayerInfo,500);}
+function markMoment(){if(!playerReady||!player||!currentVideo)return;moments.push({time:player.getCurrentTime(),label:"Manual marker"});moments.sort((a,b)=>a.time-b.time);renderMoments();}
+function renderMoments(){const root=document.getElementById("moments");root.innerHTML="";moments.forEach((m,i)=>{const row=document.createElement("div");row.className="moment";const label=document.createElement("span");label.textContent="Candidate "+(i+1)+" · "+fmt(m.time)+" · "+m.label;const jump=document.createElement("button");jump.textContent="JUMP";jump.onclick=()=>{if(playerReady)player.seekTo(m.time,true);};row.append(label,jump);root.appendChild(row);});if(!moments.length)root.textContent="No candidate moments yet.";}
+function toSeconds(s){const p=s.split(":").map(Number);if(p.some(x=>!Number.isFinite(x)))return null;if(p.length===3)return p[0]*3600+p[1]*60+p[2];if(p.length===2)return p[0]*60+p[1];return null;}
+function analyzeTranscript(){const lines=document.getElementById("transcript").value.split(/\n+/),found=[];const pattern=/^\s*(\d{1,2}:\d{2}(?::\d{2})?)\s+(.+)$/;const cues=/\b(unbelievable|incredible|insane|clutch|winner|win|lost|fail|funny|surprise|secret|important|finally|amazing|crazy|mistake|reaction|reveal|wow|no way|oh my god|watch this|listen)\b/i;for(const line of lines){const m=line.match(pattern);if(!m)continue;const sec=toSeconds(m[1]);if(sec===null)continue;const text=m[2].trim();const words=text.split(/\s+/).length;const score=(cues.test(text)?2:0)+(words>=7&&words<=35?1:0)+(/[!?]/.test(text)?1:0);if(score>=2)found.push({time:sec,label:"Transcript candidate"});}if(!found.length){document.getElementById("researchResult").textContent="No likely highlights found. Add timestamped lines (MM:SS or HH:MM:SS) with descriptive dialogue or notes. This is a basic text heuristic, not an AI audio/video model.";return;}moments=found.sort((a,b)=>a.time-b.time);renderMoments();document.getElementById("researchResult").textContent="Found "+found.length+" candidate timestamp(s) from your pasted text. Review each one in the YouTube player. These are suggestions, not verified highlights.";}
+function showFile(){const f=document.getElementById("sourceFile").files[0];document.getElementById("fileStatus").textContent=f?("Selected: "+f.name+" ("+(f.size/1024/1024).toFixed(1)+" MB)"):"No video file selected.";}
+function prepareClipMode(){const f=document.getElementById("sourceFile").files[0],ok=document.getElementById("rightsConfirm").checked;const out=document.getElementById("clipResult");if(!f){out.textContent="Choose a video file first.";return;}if(!ok){out.textContent="Please confirm you have the rights to edit this footage.";return;}out.textContent="Project prepared for "+f.name+". The actual local video analysis, editing timeline and MP4 export engine are not connected yet.";}
+function createPlan(){document.getElementById("planMessage").textContent="Settings saved on this page: "+document.getElementById("mode").value+", "+document.getElementById("count").value+" clips, "+document.getElementById("duration").value+", "+document.getElementById("quality").value+". Rendering is not connected yet.";}
 window.onYouTubeIframeAPIReady=onYouTubeIframeAPIReady;
 </script>
-</body>
-</html>
+</body></html>
