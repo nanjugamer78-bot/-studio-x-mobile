@@ -34,7 +34,7 @@ input[type=file]{padding:10px}.checkline{display:flex;align-items:flex-start;gap
 <section class="panel">
 <h2>01. Choose your workflow</h2>
 <div class="modeGrid">
-<div class="modeCard active" id="researchChoice" onclick="setMode('research')"><strong>🔎 Public-video research</strong><small>Study a YouTube video, review its details and find candidate moments from a timestamped transcript.</small></div>
+<div class="modeCard active" id="researchChoice" onclick="setMode('research')"><strong>🔎 Public-video research</strong><small>Paste a YouTube link and review the video. Automatic highlight detection is being connected.</small></div>
 <div class="modeCard" id="clipChoice" onclick="setMode('clip')"><strong>✂️ Full clipping studio</strong><small>Prepare clips from a video file you own, licensed, or are otherwise allowed to edit.</small></div>
 </div>
 </section>
@@ -42,24 +42,13 @@ input[type=file]{padding:10px}.checkline{display:flex;align-items:flex-start;gap
 <h2>02. Public-video research</h2>
 <label for="youtubeUrl">YouTube URL</label><input id="youtubeUrl" type="url" placeholder="https://www.youtube.com/watch?v=...">
 <button class="secondary" onclick="checkVideo()">OPTIONAL: LOAD YOUTUBE PLAYER</button><div id="message"></div>
-<p class="note">You do not need the YouTube player to find highlights. Import an authorized SRT/VTT/TXT caption file or paste timestamped notes below, then run the candidate detector. Player connection is optional.</p>
+<p class="note">Paste a YouTube link and load the player. You do not need to import files or enter timestamps. Automatic highlight detection is not connected yet.</p>
 <div id="previewBox" class="preview hidden"><div id="player"></div></div>
 <div id="playerStatus" class="note">Player not connected.</div>
 <div class="metrics"><span>Duration: <b id="videoDuration">—</b></span><span>Position: <b id="videoTime">00:00</b></span><span>Playback: <b id="playState">—</b></span></div>
 <button id="markButton" class="secondary" onclick="markMoment()" disabled>＋ MANUALLY MARK MOMENT</button>
-<label for="captionFile">Import captions you are authorized to use (.SRT, .VTT or .TXT)</label>
-<input id="captionFile" type="file" accept=".srt,.vtt,.txt,text/plain,text/vtt,application/x-subrip" onchange="importCaptions()">
-<div id="captionStatus" class="note">Choose a caption file to convert its cue times into timestamped transcript lines. Studio X does not fetch captions from YouTube automatically.</div>
-<label for="transcript">Timestamped transcript or notes (optional)</label>
-<textarea id="transcript" rows="6" placeholder="Paste text with timestamps, one entry per line. Example:
-00:01:24 The player makes an incredible comeback!
-00:03:10 A surprising twist changes the match.
-01:12 Funny reaction from the host."></textarea>
-<button class="secondary" onclick="analyzeTranscript()">AUTO-MARK HIGHLIGHTS FROM CAPTIONS</button>
-<button onclick="analyzeTranscript()">FIND CANDIDATE MOMENTS</button>
-<button id="exportPlanButton" class="secondary hidden" onclick="exportCandidatePlan()">DOWNLOAD CANDIDATE CLIP PLAN (.TXT)</button>
-<div id="researchResult" class="note">Automatic transcript retrieval is not connected. You can paste timestamped text you are allowed to use.</div>
-<div id="moments"></div>
+<div id="researchResult" class="note">Automatic highlight detection is not connected yet. The YouTube player can display the video, but this page cannot read its audio or video frames to identify highlights. The next step is connecting an authorized transcript/analysis service.</div>
+<div id="moments" class="note">No candidate moments yet.</div>
 </section>
 <section class="panel hidden" id="clipPanel">
 <h2>02. Full clipping studio</h2>
