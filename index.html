@@ -112,26 +112,43 @@ async function fetchTranscriptAndAnalyze(){
   return;
  }
  button.disabled=true;
- button.textContent="FETCHING TRANSCRIPT…";
- result.textContent="Requesting available captions. This may take a few seconds…";
+ button.textContent="CHECKING CAPTIONS…";
+ result.textContent="Checking available caption languages…";
  try{
-  const endpoint="https://api.freetranscriptapi.com/v1/transcript?video_url="+encodeURIComponent(id);
-  const response=await fetch(endpoint,{method:"GET",headers:{Accept:"application/json"}});
+  let language="";
+  try{
+   const lr=await fetch("https://api.freetranscriptapi.com/v1/languages?video_url="+encodeURIComponent(input),{headers:{Accept:"application/json"}});
+   if(lr.ok){
+    const ld=await lr.json();
+    const languages=Array.isArray(ld.languages)?ld.languages:[];
+    if(languages.length){
+     const preferred=languages.find(x=>x&&String(x.code).toLowerCase()==="en")||languages[0];
+     language=preferred&&preferred.code?String(preferred.code):"";
+    }
+   }
+  }catch(languageError){}
+  button.textContent="FETCHING FULL TRANSCRIPT…";
+  result.textContent="Fetching timestamped captions"+(language?" ("+language+")":"")+"…";
+  const params=new URLSearchParams({video_url:input});
+  if(language)params.set("lang",language);
+  const response=await fetch("https://api.freetranscriptapi.com/v1/transcript?"+params.toString(),{method:"GET",headers:{Accept:"application/json"}});
   let data={};
   try{data=await response.json();}catch(e){}
   if(!response.ok){
    const detail=data&&data.error&&data.error.message?data.error.message:"Transcript service returned HTTP "+response.status+".";
    throw new Error(detail);
   }
-  const segments=Array.isArray(data.transcript)?data.transcript:[];
-  if(!segments.length)throw new Error("No transcript was returned for this video. It may have no available captions.");
+  const segments=Array.isArray(data.transcript)?data.transcript:(data.data&&Array.isArray(data.data.transcript)?data.data.transcript:[]);
+  if(!segments.length)throw new Error("The transcript service returned zero caption lines. Check that captions are available for this video.");
   const lines=segments.filter(x=>x&&typeof x.text==="string"&&Number.isFinite(Number(x.start))).map(x=>fmt(Number(x.start))+" - "+x.text.trim()).filter(x=>!x.endsWith(" -"));
-  if(!lines.length)throw new Error("The transcript contained no usable timestamped lines.");
+  if(!lines.length)throw new Error("The service returned "+segments.length+" items, but none had usable timestamp and text fields.");
   document.getElementById("transcript").value=lines.join("\n");
   analyzeTranscript();
-  result.textContent="Retrieved "+lines.length+" timestamped caption lines"+(data.language?" ("+data.language+")":"")+(data.title?" from “"+data.title+"”":"")+". Candidate moments are ranked below. Review them in the player.";
+  const first=segments.find(x=>x&&Number.isFinite(Number(x.start)));
+  const last=segments.slice().reverse().find(x=>x&&Number.isFinite(Number(x.start)));
+  result.textContent="Loaded "+lines.length+" of "+segments.length+" caption lines"+(data.language?" ("+data.language+")":language?" ("+language+")":"")+". Caption range: "+(first?fmt(Number(first.start)):"—")+" to "+(last?fmt(Number(last.start)):"—")+". "+(lines.length<10?"The transcript service returned very few lines; this is a source response issue, not a highlight-ranking limit.":"Candidate moments are ranked below. Review them in the player.");
  }catch(err){
-  result.textContent="Could not retrieve captions: "+(err&&err.message?err.message:String(err))+" You can retry later; the free service has request limits.";
+  result.textContent="Could not retrieve full captions: "+(err&&err.message?err.message:String(err))+" You can retry later; the free service has request limits.";
  }finally{
   button.disabled=false;
   button.textContent="✦ AUTO-FETCH TRANSCRIPT & FIND HIGHLIGHTS";
