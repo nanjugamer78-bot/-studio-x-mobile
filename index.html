@@ -122,8 +122,11 @@ async function fetchTranscriptAndAnalyze(){
    if(lr.ok){
     const ld=await lr.json();
     const languages=Array.isArray(ld.languages)?ld.languages:[];
+    const hindi=languages.filter(x=>x&&/^hi(?:[-_]|$)/i.test(String(x.code||"")));
     const english=languages.filter(x=>x&&/^en(?:[-_]|$)/i.test(String(x.code||"")));
-    const preferred=english.find(x=>x.auto_generated===true)
+    const preferred=hindi.find(x=>x.auto_generated===true)
+      ||english.find(x=>x.auto_generated===true)
+      ||hindi.find(x=>x.auto_generated===false)
       ||english.find(x=>x.auto_generated===false)
       ||languages.find(x=>x&&x.auto_generated===true)
       ||languages[0];
@@ -170,6 +173,8 @@ function analyzeTranscript(){
   {re:/\b(clutch|comeback|victory|winner|win|won|defeat|lost|eliminat(?:e|ed)|headshot|kill|destroyed|survived|last one|final round)\b/i,w:2.3,label:"game-changing moment"},
   {re:/\b(1v[1-4]|one versus one|squad wipe|team wipe|wipe(?:d)?|knocked|knock(?:ed)? down|revive(?:d)?|respawn(?:ed)?|low health|one shot|final circle|safe zone|storm|zone closing|boss fight|objective|ranked|ace|triple kill|double kill|multi kill|loot(?:ed)?|legendary weapon|critical hit)\b/i,w:2.5,label:"gaming highlight"},
   {re:/\b(enemy|opponent|squad|teammate|team|battle|fight|match|round|arena|battle royale|weapon|sniper|shotgun|grenade|damage|level|mission|quest|boss|checkpoint|mvp)\b/i,w:1.1,label:"gameplay context"},
+  {re:/\b(वाह|कमाल|जबरदस्त|गजब|अविश्वसनीय|पागलपन|क्या बात|अरे|ओह|नहीं यार|भाई|मजेदार|हंसी|हंस|डरावना|डर गया|चौंक|अचानक|आखिरकार|आखिरी|बच गया|बचा लिया|जीत|जीत गया|हार|हार गया|मार दिया|हेडशॉट|नॉक|नॉकडाउन|रिवाइव|स्क्वाड|दुश्मन|गोली|बंदूक|मिशन|बॉस|लेवल|रेस|ड्रिफ्ट|पुलिस|भागो|भूत|खजाना|तैयार|देखो|रुको|सुनो)\b/u,w:2.2,label:"Hindi reaction or gameplay cue"},
+  {re:/[\u0900-\u097F]/u,w:.35,label:"Hindi-language caption"},
   {re:/\b(funny|laugh(?:ing|ter)?|joke|hilarious|prank|fail|oops|embarrass(?:ing|ed))\b/i,w:2.1,label:"funny moment"},
   {re:/\b(secret|reveal|surprise|unexpected|plot twist|finally|turns out|hidden|truth)\b/i,w:2,label:"surprise or reveal"},
   {re:/\b(wait|watch this|listen|look at|here we go|ready|hold on)\b/i,w:1.3,label:"attention cue"},
