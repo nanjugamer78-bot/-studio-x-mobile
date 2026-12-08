@@ -94,6 +94,7 @@ input[type=file]{padding:10px}.checkline{display:flex;align-items:flex-start;gap
 </section>
 <p class="note">Studio X is an independent project. Public playback is not permission to reuse someone else's video. YouTube's terms limit copying, modifying and automated access except where authorized or legally permitted. This build does not download or extract YouTube media.</p>
 </main>
+<div id="diagnostics" style="position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#20283a;color:#fff;padding:10px;border:1px solid #a78bfa;border-radius:8px;font-size:12px">Studio X diagnostic: page loaded. Tap any button to test.</div>
 <script>
 let currentVideo="",player=null,playerReady=false,pendingVideo="",moments=[],clockTimer=null,selectedMode="research";
 function setMode(mode){selectedMode=mode;document.getElementById("researchPanel").classList.toggle("hidden",mode!=="research");document.getElementById("clipPanel").classList.toggle("hidden",mode!=="clip");document.getElementById("researchChoice").classList.toggle("active",mode==="research");document.getElementById("clipChoice").classList.toggle("active",mode==="clip");}
@@ -120,6 +121,10 @@ async function exportVertical(){const v=document.getElementById("localPreview"),
 
 function prepareClipMode(){const f=document.getElementById("sourceFile").files[0],ok=document.getElementById("rightsConfirm").checked;const out=document.getElementById("clipResult");if(!f){out.textContent="Choose a video file first.";return;}if(!ok){out.textContent="Please confirm you have the rights to edit this footage.";return;}out.textContent="Project prepared for "+f.name+". The actual local video analysis, editing timeline and MP4 export engine are not connected yet.";}
 function createPlan(){document.getElementById("planMessage").textContent="Settings saved on this page: "+document.getElementById("mode").value+", "+document.getElementById("count").value+" clips, "+document.getElementById("duration").value+", "+document.getElementById("quality").value+". Rendering is not connected yet.";}
+
+window.addEventListener("error",function(e){const d=document.getElementById("diagnostics");if(d)d.textContent="JAVASCRIPT ERROR: "+(e.message||"unknown error")+" (line "+(e.lineno||"?")+")";});
+window.addEventListener("unhandledrejection",function(e){const d=document.getElementById("diagnostics");if(d)d.textContent="PROMISE ERROR: "+String(e.reason&&e.reason.message||e.reason||"unknown error");});
+document.addEventListener("click",function(e){const el=e.target.closest("button,.modeCard");if(el){const d=document.getElementById("diagnostics");if(d)d.textContent="Tap detected: "+(el.innerText||el.id||"control").trim().slice(0,70);}},true);
 window.onYouTubeIframeAPIReady=onYouTubeIframeAPIReady;
 </script>
 </body></html>
