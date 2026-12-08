@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,194 +8,207 @@
 *{box-sizing:border-box}
 body{margin:0;background:#090b12;color:#fff;font-family:Arial,sans-serif}
 header{padding:20px;border-bottom:1px solid #292d3d;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:21px;font-weight:bold;letter-spacing:2px}
-.logo span{color:#a78bfa}
+.logo{font-size:21px;font-weight:bold;letter-spacing:2px}.logo span{color:#a78bfa}
 .status{color:#72e6a7;font-size:12px}
 main{max-width:850px;margin:auto;padding:22px}
-.hero{padding:35px 0}
-.tag{color:#a78bfa;font-size:11px;letter-spacing:2px}
-h1{font-size:38px;line-height:1.15}
-h1 span{color:#a78bfa}
+.hero{padding:35px 0}.tag{color:#a78bfa;font-size:11px;letter-spacing:2px}
+h1{font-size:38px;line-height:1.15}h1 span{color:#a78bfa}
 .muted{color:#9299aa;line-height:1.6}
 .panel{background:#141827;border:1px solid #292f43;border-radius:16px;padding:20px;margin:18px 0}
 h2{font-size:17px;margin:10px 0 18px}
 label{display:block;font-size:13px;color:#c2c6d3;margin:18px 0 8px}
 input,select,textarea{width:100%;padding:14px;background:#0a0d17;color:white;border:1px solid #343b50;border-radius:9px;font-size:14px}
-button{padding:15px;border:0;border-radius:9px;background:linear-gradient(100deg,#7049d8,#a06af8);color:white;font-weight:bold;width:100%;margin-top:18px;font-size:14px}
-button:disabled{opacity:.5}
+button{padding:14px;border:0;border-radius:9px;background:linear-gradient(100deg,#7049d8,#a06af8);color:white;font-weight:bold;width:100%;margin-top:14px;font-size:14px}
+button:disabled{opacity:.45}
 .preview{width:100%;aspect-ratio:16/9;background:#090b12;border-radius:10px;overflow:hidden;margin-top:16px}
-.preview iframe{width:100%;height:100%;border:0}
-.hidden{display:none}
-.note{font-size:12px;color:#858da1;line-height:1.6}
-#message{font-size:13px;margin-top:12px;line-height:1.5}
+#player{width:100%;height:100%}#player iframe{width:100%;height:100%;border:0}
+.hidden{display:none}.note{font-size:12px;color:#858da1;line-height:1.6}
+#message,#playerStatus{font-size:13px;margin-top:12px;line-height:1.5}
+.metrics{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;color:#b9c0d2;font-size:12px}
+.moment{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #292f43;font-size:13px}
+.moment button{width:auto;margin:0;padding:8px 12px;font-size:12px}
+#moments{margin-top:10px}
 </style>
 </head>
 <body>
-
-<header>
-  <div class="logo">✦ STUDIO <span>X</span></div>
-  <div class="status">● MOBILE EDITION</div>
-</header>
-
+<header><div class="logo">✦ STUDIO <span>X</span></div><div class="status">● MOBILE EDITION</div></header>
 <main>
-  <section class="hero">
-    <div class="tag">AI VIDEO PRODUCTION STUDIO</div>
-    <h1>Turn long videos into <span>Shorts.</span></h1>
-    <p class="muted">Paste a YouTube link. Plan your clips. Create vertical videos.</p>
-  </section>
-
-  <section class="panel">
-    <h2>01. YouTube video source</h2>
-    <label for="youtubeUrl">YouTube URL</label>
-    <input id="youtubeUrl" type="url" placeholder="https://www.youtube.com/watch?v=...">
-    <button onclick="checkVideo()">CHECK VIDEO LINK</button>
-    <div id="message"></div>
-    <div id="previewBox" class="preview hidden">
-      <iframe id="videoPreview" allowfullscreen></iframe>
-    </div>
-  </section>
-
-  <section class="panel">
-    <h2>02. Clipping settings</h2>
-
-    <label for="mode">Video category</label>
-    <select id="mode">
-      <option>Gaming</option>
-      <option>Podcast</option>
-      <option>Entertainment</option>
-      <option>Education</option>
-      <option>Vlog</option>
-      <option>Other</option>
-    </select>
-
-    <label for="duration">Clip duration</label>
-    <select id="duration">
-      <option>15-30 seconds</option>
-      <option selected>30-60 seconds</option>
-      <option>60-90 seconds</option>
-      <option>90-180 seconds</option>
-    </select>
-
-    <label for="count">Number of clips</label>
-    <select id="count">
-      <option>3</option>
-      <option selected>5</option>
-      <option>10</option>
-      <option>15</option>
-      <option>20</option>
-    </select>
-
-    <label for="quality">Export quality</label>
-    <select id="quality">
-      <option>720p</option>
-      <option selected>1080p</option>
-      <option>1440p</option>
-      <option>4K</option>
-    </select>
-
-    <label for="instructions">AI clipping instructions</label>
-    <textarea id="instructions" rows="4" placeholder="Example: Find epic kills, clutch moments, funny reactions and exciting gameplay."></textarea>
-  </section>
-
-  <section class="panel">
-    <h2>03. Your production plan</h2>
-    <p class="muted">Video: <span id="planVideo">Not selected</span></p>
-    <p class="muted">Category: <span id="planMode">Gaming</span></p>
-    <p class="muted">Clips: <span id="planCount">5</span></p>
-    <p class="muted">Duration: <span id="planDuration">30-60 seconds</span></p>
-    <p class="muted">Quality: <span id="planQuality">1080p</span></p>
-    <button onclick="createPlan()">CREATE PRODUCTION PLAN</button>
-    <div id="planMessage" class="note"></div>
-  </section>
-
-  <p class="note">
-    Studio X Mobile – Original application.
-    Video preview uses YouTube's official embed player.
-    Actual video retrieval, AI analysis and MP4 rendering
-    will be connected in subsequent development stages.
-  </p>
+<section class="hero"><div class="tag">AI VIDEO PRODUCTION STUDIO</div><h1>Turn long videos into <span>Shorts.</span></h1><p class="muted">Paste a YouTube link. Review moments. Build your clip plan.</p></section>
+<section class="panel">
+<h2>01. YouTube video source</h2>
+<label for="youtubeUrl">YouTube URL</label>
+<input id="youtubeUrl" type="url" placeholder="https://www.youtube.com/watch?v=...">
+<button onclick="checkVideo()">CHECK VIDEO LINK</button>
+<div id="message"></div>
+<div id="previewBox" class="preview hidden"><div id="player"></div></div>
+<div id="playerStatus" class="note">Player not connected.</div>
+<div class="metrics"><span>Duration: <b id="videoDuration">—</b></span><span>Position: <b id="videoTime">00:00</b></span><span>Playback: <b id="playState">—</b></span></div>
+<button id="markButton" onclick="markMoment()" disabled>＋ MARK THIS MOMENT</button>
+<p class="note">Markers save timestamps only. The embedded player does not give Studio X access to the video's raw picture or audio.</p>
+<div id="moments"></div>
+</section>
+<section class="panel">
+<h2>02. Clipping settings</h2>
+<label for="mode">Video category</label>
+<select id="mode"><option>Gaming</option><option>Podcast</option><option>Entertainment</option><option>Education</option><option>Vlog</option><option>Other</option></select>
+<label for="duration">Clip duration</label>
+<select id="duration"><option>15-30 seconds</option><option selected>30-60 seconds</option><option>60-90 seconds</option><option>90-180 seconds</option></select>
+<label for="count">Number of clips</label>
+<select id="count"><option>3</option><option selected>5</option><option>10</option><option>15</option><option>20</option></select>
+<label for="quality">Export quality</label>
+<select id="quality"><option>720p</option><option selected>1080p</option><option>1440p</option><option>4K</option></select>
+<label for="instructions">AI clipping instructions</label>
+<textarea id="instructions" rows="4" placeholder="Example: Find epic kills, clutch moments, funny reactions and exciting gameplay."></textarea>
+</section>
+<section class="panel">
+<h2>03. Your production plan</h2>
+<p class="muted">Video: <span id="planVideo">Not selected</span></p>
+<p class="muted">Category: <span id="planMode">Gaming</span></p>
+<p class="muted">Clips: <span id="planCount">5</span></p>
+<p class="muted">Duration: <span id="planDuration">30-60 seconds</span></p>
+<p class="muted">Quality: <span id="planQuality">1080p</span></p>
+<button onclick="createPlan()">CREATE PRODUCTION PLAN</button>
+<div id="planMessage" class="note"></div>
+</section>
+<p class="note">Studio X Mobile – original application. Uses YouTube's official IFrame Player API. Automated visual/audio understanding and MP4 rendering are not connected yet.</p>
 </main>
-
 <script>
 let currentVideo = "";
+let player = null;
+let playerReady = false;
+let pendingVideo = "";
+let moments = [];
+let clockTimer = null;
 
 function getYouTubeId(value) {
   try {
     const url = new URL(value);
-    const host = url.hostname.replace(/^www\./, "");
-
-    if (host === "youtu.be") {
-      return url.pathname.split("/").filter(Boolean)[0] || null;
-    }
-
-    if (
-      host === "youtube.com" ||
-      host === "m.youtube.com" ||
-      host === "music.youtube.com"
-    ) {
-      if (url.pathname === "/watch") {
-        return url.searchParams.get("v");
-      }
-
+    const host = url.hostname.replace(/^www\\./, "");
+    if (host === "youtu.be") return url.pathname.split("/").filter(Boolean)[0] || null;
+    if (["youtube.com","m.youtube.com","music.youtube.com"].includes(host)) {
+      if (url.pathname === "/watch") return url.searchParams.get("v");
       const parts = url.pathname.split("/").filter(Boolean);
+      if (["shorts","embed","live"].includes(parts[0])) return parts[1] || null;
+    }
+    return null;
+  } catch { return null; }
+}
 
-      if (["shorts", "embed", "live"].includes(parts[0])) {
-        return parts[1] || null;
+function loadYouTubeAPI() {
+  if (window.YT && window.YT.Player) { onYouTubeIframeAPIReady(); return; }
+  if (document.getElementById("youtube-iframe-api")) return;
+  const tag = document.createElement("script");
+  tag.id = "youtube-iframe-api";
+  tag.src = "https://www.youtube.com/iframe_api";
+  document.head.appendChild(tag);
+}
+
+function onYouTubeIframeAPIReady() {
+  if (player) return;
+  player = new YT.Player("player", {
+    width:"100%", height:"100%", videoId:currentVideo || undefined,
+    playerVars:{playsinline:1,origin:window.location.origin},
+    events:{
+      onReady:function(){
+        playerReady = true;
+        document.getElementById("playerStatus").textContent = "YouTube player connected. Play the video to inspect timestamps.";
+        document.getElementById("markButton").disabled = false;
+        if (pendingVideo) { player.loadVideoById(pendingVideo); pendingVideo = ""; }
+        startClock();
+      },
+      onStateChange:function(event){ updatePlayerInfo(); },
+      onError:function(event){
+        document.getElementById("playerStatus").textContent = "YouTube player error (" + event.data + "). This video may not allow embedding or playback.";
       }
     }
-
-    return null;
-  } catch {
-    return null;
-  }
+  });
 }
 
 function checkVideo() {
   const value = document.getElementById("youtubeUrl").value.trim();
   const id = getYouTubeId(value);
   const message = document.getElementById("message");
-  const box = document.getElementById("previewBox");
-
   if (!id || !/^[a-zA-Z0-9_-]{11}$/.test(id)) {
-    message.style.color = "#ff7777";
-    message.textContent = "Please enter a valid YouTube video URL.";
-    box.classList.add("hidden");
-    currentVideo = "";
+    message.style.color="#ff7777";
+    message.textContent="Please enter a valid YouTube video URL.";
     return;
   }
+  currentVideo=id;
+  moments=[];
+  renderMoments();
+  document.getElementById("planVideo").textContent=id;
+  document.getElementById("previewBox").classList.remove("hidden");
+  message.style.color="#72e6a7";
+  message.textContent="Video ID recognized. Connecting the official YouTube player…";
+  document.getElementById("videoDuration").textContent="Loading…";
+  document.getElementById("videoTime").textContent="00:00";
+  if (playerReady && player) {
+    player.loadVideoById(id);
+  } else {
+    pendingVideo=id;
+    loadYouTubeAPI();
+  }
+}
 
-  currentVideo = id;
-  document.getElementById("videoPreview").src =
-    "https://www.youtube-nocookie.com/embed/" + id;
+function formatTime(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) seconds=0;
+  const s=Math.floor(seconds), h=Math.floor(s/3600), m=Math.floor((s%3600)/60), r=s%60;
+  return h ? String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(r).padStart(2,"0") : String(m).padStart(2,"0")+":"+String(r).padStart(2,"0");
+}
 
-  box.classList.remove("hidden");
-  message.style.color = "#72e6a7";
-  message.textContent = "YouTube link recognized. Preview loaded if the video allows embedding.";
+function updatePlayerInfo() {
+  if (!playerReady || !player) return;
+  const duration=player.getDuration();
+  const time=player.getCurrentTime();
+  const state=player.getPlayerState();
+  document.getElementById("videoDuration").textContent=duration ? formatTime(duration) : "—";
+  document.getElementById("videoTime").textContent=formatTime(time);
+  const states={ "-1":"Not started","0":"Ended","1":"Playing","2":"Paused","3":"Buffering","5":"Ready" };
+  document.getElementById("playState").textContent=states[state] || "—";
+}
 
-  document.getElementById("planVideo").textContent = id;
+function startClock() {
+  if (clockTimer) clearInterval(clockTimer);
+  clockTimer=setInterval(updatePlayerInfo,500);
+}
+
+function markMoment() {
+  if (!playerReady || !player || !currentVideo) return;
+  const time=player.getCurrentTime();
+  moments.push(time);
+  moments.sort(function(a,b){return a-b;});
+  renderMoments();
+}
+
+function renderMoments() {
+  const root=document.getElementById("moments");
+  root.innerHTML="";
+  moments.forEach(function(time,index){
+    const row=document.createElement("div");
+    row.className="moment";
+    const label=document.createElement("span");
+    label.textContent="Moment "+(index+1)+" · "+formatTime(time);
+    const jump=document.createElement("button");
+    jump.textContent="JUMP";
+    jump.onclick=function(){ if(playerReady) player.seekTo(time,true); };
+    row.appendChild(label); row.appendChild(jump); root.appendChild(row);
+  });
+  if (!moments.length) root.textContent="No moments marked yet.";
 }
 
 function createPlan() {
   if (!currentVideo) {
-    document.getElementById("planMessage").textContent =
-      "First enter and check a YouTube link.";
+    document.getElementById("planMessage").textContent="First enter and check a YouTube link.";
     return;
   }
-
-  const mode = document.getElementById("mode").value;
-  const count = document.getElementById("count").value;
-  const duration = document.getElementById("duration").value;
-  const quality = document.getElementById("quality").value;
-
-  document.getElementById("planMode").textContent = mode;
-  document.getElementById("planCount").textContent = count;
-  document.getElementById("planDuration").textContent = duration;
-  document.getElementById("planQuality").textContent = quality;
-
-  document.getElementById("planMessage").textContent =
-    "Production settings saved in this page. The AI clipping and rendering engine is not connected yet.";
+  document.getElementById("planMode").textContent=document.getElementById("mode").value;
+  document.getElementById("planCount").textContent=document.getElementById("count").value;
+  document.getElementById("planDuration").textContent=document.getElementById("duration").value;
+  document.getElementById("planQuality").textContent=document.getElementById("quality").value;
+  document.getElementById("planMessage").textContent="Plan settings are displayed. Marked timestamps are available above; automatic AI analysis and MP4 rendering are still to be built.";
 }
+
+window.onYouTubeIframeAPIReady=onYouTubeIframeAPIReady;
 </script>
 </body>
-  </html>
-  
+</html>
