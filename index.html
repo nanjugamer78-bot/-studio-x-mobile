@@ -117,25 +117,28 @@ async function fetchTranscriptAndAnalyze(){
  try{
   let language="";
   let trackType="";
-  try{
-   const lr=await fetch("https://api.freetranscriptapi.com/v1/languages?video_url="+encodeURIComponent(input),{headers:{Accept:"application/json"}});
-   if(lr.ok){
-    const ld=await lr.json();
-    const languages=Array.isArray(ld.languages)?ld.languages:[];
-    const hindi=languages.filter(x=>x&&/^hi(?:[-_]|$)/i.test(String(x.code||"")));
-    const english=languages.filter(x=>x&&/^en(?:[-_]|$)/i.test(String(x.code||"")));
-    const preferred=hindi.find(x=>x.auto_generated===true)
-      ||english.find(x=>x.auto_generated===true)
-      ||hindi.find(x=>x.auto_generated===false)
-      ||english.find(x=>x.auto_generated===false)
-      ||languages.find(x=>x&&x.auto_generated===true)
-      ||languages[0];
-    if(preferred&&preferred.code){
-     language=String(preferred.code);
-     trackType=preferred.auto_generated===true?"auto-generated":preferred.auto_generated===false?"manual":"available";
-    }
+  const lr=await fetch("https://api.freetranscriptapi.com/v1/languages?video_url="+encodeURIComponent(input),{headers:{Accept:"application/json"}});
+  if(lr.status===429){
+   const ld=await lr.json().catch(()=>({}));
+   const detail=ld&&ld.error&&ld.error.message?ld.error.message:"Free transcript request limit reached (HTTP 429). Wait for the limit to reset before trying again.";
+   throw new Error(detail);
+  }
+  if(lr.ok){
+   const ld=await lr.json();
+   const languages=Array.isArray(ld.languages)?ld.languages:[];
+   const hindi=languages.filter(x=>x&&/^hi(?:[-_]|$)/i.test(String(x.code||"")));
+   const english=languages.filter(x=>x&&/^en(?:[-_]|$)/i.test(String(x.code||"")));
+   const preferred=hindi.find(x=>x.auto_generated===true)
+     ||english.find(x=>x.auto_generated===true)
+     ||hindi.find(x=>x.auto_generated===false)
+     ||english.find(x=>x.auto_generated===false)
+     ||languages.find(x=>x&&x.auto_generated===true)
+     ||languages[0];
+   if(preferred&&preferred.code){
+    language=String(preferred.code);
+    trackType=preferred.auto_generated===true?"auto-generated":preferred.auto_generated===false?"manual":"available";
    }
-  }catch(languageError){}
+  }
   button.textContent="FETCHING FULL TRANSCRIPT…";
   result.textContent="Fetching "+(trackType?trackType+" ":"")+"captions"+(language?" ("+language+")":"")+"…";
   const params=new URLSearchParams({video_url:input});
@@ -144,8 +147,14 @@ async function fetchTranscriptAndAnalyze(){
   let data={};
   try{data=await response.json();}catch(e){}
   if(!response.ok){
-   const detail=data&&data.error&&data.error.message?data.error.message:"Transcript service returned HTTP "+response.status+".";
-   throw new Error(detail);
+   const apiError=data&&data.error?data.error:{};
+   const detail=apiError.message||data.message||(
+    response.status===429?"Free transcript request limit reached. The anonymous service allows a limited number of requests per hour and has a shared daily cap. Wait for reset, then retry.":
+    response.status===404?"No accessible YouTube captions were found for this video/language. Try another video or a different available caption language.":
+    response.status===402?"The transcript service reports that its free credits are exhausted.":
+    "Transcript service returned HTTP "+response.status+"."
+   );
+   throw new Error((apiError.code?apiError.code+": ":"")+detail);
   }
   const segments=Array.isArray(data.transcript)?data.transcript:(data.data&&Array.isArray(data.data.transcript)?data.data.transcript:[]);
   if(!segments.length)throw new Error("The transcript service returned zero caption lines. Check that captions are available for this video.");
@@ -159,7 +168,7 @@ async function fetchTranscriptAndAnalyze(){
   const totalChars=valid.reduce((n,x)=>n+(x.text||"").length,0);
   result.textContent="Loaded "+lines.length+" of "+segments.length+" caption lines"+(data.language?" ("+data.language+")":language?" ("+language+")":"")+". Caption range: "+(first?fmt(Number(first.start)):"—")+" to "+(last?fmt(Number(last.start)):"—")+". Transcript text: "+totalChars+" characters. "+(lines.length<10?"Only a few caption segments came back; check the displayed range before trusting the rankings.":"Candidate moments are ranked below. Review them in the player.");
  }catch(err){
-  result.textContent="Could not retrieve full captions: "+(err&&err.message?err.message:String(err))+" You can retry later; the free service has request limits.";
+  result.textContent="Transcript fetch failed: "+(err&&err.message?err.message:String(err))+" No video was downloaded. If this is a rate limit, wait for the reset time before retrying.";
  }finally{
   button.disabled=false;
   button.textContent="✦ AUTO-FETCH TRANSCRIPT & FIND HIGHLIGHTS";
