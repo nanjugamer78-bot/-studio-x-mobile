@@ -17,9 +17,10 @@ def video_id(url):
     if p.hostname == "youtu.be":
         vid = p.path.strip("/").split("/")[0]
     else:
-        vid = p.path.split("/shorts/")[-1].split("/embed/")[-1].split("/")[0] if ("/shorts/" in p.path or "/embed/" in p.path) else request.args.get("v", "")
-        if not vid:
-            from urllib.parse import parse_qs
+        from urllib.parse import parse_qs
+        if "/shorts/" in p.path or "/embed/" in p.path:
+            vid = p.path.split("/shorts/")[-1].split("/embed/")[-1].split("/")[0]
+        else:
             vid = parse_qs(p.query).get("v", [""])[0]
     if not re.fullmatch(r"[A-Za-z0-9_-]{11}", vid or ""):
         raise ValueError("Could not identify a valid YouTube video ID.")
