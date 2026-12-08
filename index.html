@@ -79,7 +79,7 @@ input[type=file]{padding:10px}.checkline{display:flex;align-items:flex-start;gap
 <h2>03. Clipping settings</h2>
 <label for="mode">Video category</label><select id="mode"><option>Gaming</option><option>Podcast</option><option>Entertainment</option><option>Education</option><option>Vlog</option><option>Other</option></select>
 <label for="duration">Clip duration</label><select id="duration"><option>15-30 seconds</option><option selected>30-60 seconds</option><option>60-90 seconds</option><option>90-180 seconds</option></select>
-<label for="count">Number of clips</label><select id="count"><option>3</option><option selected>5</option><option>10</option><option>15</option><option>20</option></select>
+<label for="count">Number of clips</label><select id="count"><option>3</option><option>5</option><option selected>10</option><option>15</option><option>20</option></select>
 <label for="quality">Export quality</label><select id="quality"><option>720p</option><option selected>1080p</option><option>1440p</option><option>4K</option></select>
 <label for="instructions">AI clipping instructions</label><textarea id="instructions" rows="3" placeholder="Example: Find epic kills, clutch moments, funny reactions and exciting gameplay."></textarea>
 <button onclick="createPlan()">SAVE PRODUCTION SETTINGS</button><div id="planMessage" class="note"></div>
@@ -168,6 +168,8 @@ function analyzeTranscript(){
  const signals=[
   {re:/\b(unbelievable|incredible|insane|amazing|crazy|epic|legendary|impossible|no way|wow|what\?|oh my god)\b/i,w:2.4,label:"strong reaction"},
   {re:/\b(clutch|comeback|victory|winner|win|won|defeat|lost|eliminat(?:e|ed)|headshot|kill|destroyed|survived|last one|final round)\b/i,w:2.3,label:"game-changing moment"},
+  {re:/\b(1v[1-4]|one versus one|squad wipe|team wipe|wipe(?:d)?|knocked|knock(?:ed)? down|revive(?:d)?|respawn(?:ed)?|low health|one shot|final circle|safe zone|storm|zone closing|boss fight|objective|ranked|ace|triple kill|double kill|multi kill|loot(?:ed)?|legendary weapon|critical hit)\b/i,w:2.5,label:"gaming highlight"},
+  {re:/\b(enemy|opponent|squad|teammate|team|battle|fight|match|round|arena|battle royale|weapon|sniper|shotgun|grenade|damage|level|mission|quest|boss|checkpoint|mvp)\b/i,w:1.1,label:"gameplay context"},
   {re:/\b(funny|laugh(?:ing|ter)?|joke|hilarious|prank|fail|oops|embarrass(?:ing|ed))\b/i,w:2.1,label:"funny moment"},
   {re:/\b(secret|reveal|surprise|unexpected|plot twist|finally|turns out|hidden|truth)\b/i,w:2,label:"surprise or reveal"},
   {re:/\b(wait|watch this|listen|look at|here we go|ready|hold on)\b/i,w:1.3,label:"attention cue"},
