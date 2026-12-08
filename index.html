@@ -1,0 +1,202 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Studio X</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b12;color:#fff;font-family:Arial,sans-serif}
+header{padding:20px;border-bottom:1px solid #292d3d;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:21px;font-weight:bold;letter-spacing:2px}
+.logo span{color:#a78bfa}
+.status{color:#72e6a7;font-size:12px}
+main{max-width:850px;margin:auto;padding:22px}
+.hero{padding:35px 0}
+.tag{color:#a78bfa;font-size:11px;letter-spacing:2px}
+h1{font-size:38px;line-height:1.15}
+h1 span{color:#a78bfa}
+.muted{color:#9299aa;line-height:1.6}
+.panel{background:#141827;border:1px solid #292f43;border-radius:16px;padding:20px;margin:18px 0}
+h2{font-size:17px;margin:10px 0 18px}
+label{display:block;font-size:13px;color:#c2c6d3;margin:18px 0 8px}
+input,select,textarea{width:100%;padding:14px;background:#0a0d17;color:white;border:1px solid #343b50;border-radius:9px;font-size:14px}
+button{padding:15px;border:0;border-radius:9px;background:linear-gradient(100deg,#7049d8,#a06af8);color:white;font-weight:bold;width:100%;margin-top:18px;font-size:14px}
+button:disabled{opacity:.5}
+.preview{width:100%;aspect-ratio:16/9;background:#090b12;border-radius:10px;overflow:hidden;margin-top:16px}
+.preview iframe{width:100%;height:100%;border:0}
+.hidden{display:none}
+.note{font-size:12px;color:#858da1;line-height:1.6}
+#message{font-size:13px;margin-top:12px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">✦ STUDIO <span>X</span></div>
+  <div class="status">● MOBILE EDITION</div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="tag">AI VIDEO PRODUCTION STUDIO</div>
+    <h1>Turn long videos into <span>Shorts.</span></h1>
+    <p class="muted">Paste a YouTube link. Plan your clips. Create vertical videos.</p>
+  </section>
+
+  <section class="panel">
+    <h2>01. YouTube video source</h2>
+    <label for="youtubeUrl">YouTube URL</label>
+    <input id="youtubeUrl" type="url" placeholder="https://www.youtube.com/watch?v=...">
+    <button onclick="checkVideo()">CHECK VIDEO LINK</button>
+    <div id="message"></div>
+    <div id="previewBox" class="preview hidden">
+      <iframe id="videoPreview" allowfullscreen></iframe>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>02. Clipping settings</h2>
+
+    <label for="mode">Video category</label>
+    <select id="mode">
+      <option>Gaming</option>
+      <option>Podcast</option>
+      <option>Entertainment</option>
+      <option>Education</option>
+      <option>Vlog</option>
+      <option>Other</option>
+    </select>
+
+    <label for="duration">Clip duration</label>
+    <select id="duration">
+      <option>15-30 seconds</option>
+      <option selected>30-60 seconds</option>
+      <option>60-90 seconds</option>
+      <option>90-180 seconds</option>
+    </select>
+
+    <label for="count">Number of clips</label>
+    <select id="count">
+      <option>3</option>
+      <option selected>5</option>
+      <option>10</option>
+      <option>15</option>
+      <option>20</option>
+    </select>
+
+    <label for="quality">Export quality</label>
+    <select id="quality">
+      <option>720p</option>
+      <option selected>1080p</option>
+      <option>1440p</option>
+      <option>4K</option>
+    </select>
+
+    <label for="instructions">AI clipping instructions</label>
+    <textarea id="instructions" rows="4" placeholder="Example: Find epic kills, clutch moments, funny reactions and exciting gameplay."></textarea>
+  </section>
+
+  <section class="panel">
+    <h2>03. Your production plan</h2>
+    <p class="muted">Video: <span id="planVideo">Not selected</span></p>
+    <p class="muted">Category: <span id="planMode">Gaming</span></p>
+    <p class="muted">Clips: <span id="planCount">5</span></p>
+    <p class="muted">Duration: <span id="planDuration">30-60 seconds</span></p>
+    <p class="muted">Quality: <span id="planQuality">1080p</span></p>
+    <button onclick="createPlan()">CREATE PRODUCTION PLAN</button>
+    <div id="planMessage" class="note"></div>
+  </section>
+
+  <p class="note">
+    Studio X Mobile – Original application.
+    Video preview uses YouTube's official embed player.
+    Actual video retrieval, AI analysis and MP4 rendering
+    will be connected in subsequent development stages.
+  </p>
+</main>
+
+<script>
+let currentVideo = "";
+
+function getYouTubeId(value) {
+  try {
+    const url = new URL(value);
+    const host = url.hostname.replace(/^www\./, "");
+
+    if (host === "youtu.be") {
+      return url.pathname.split("/").filter(Boolean)[0] || null;
+    }
+
+    if (
+      host === "youtube.com" ||
+      host === "m.youtube.com" ||
+      host === "music.youtube.com"
+    ) {
+      if (url.pathname === "/watch") {
+        return url.searchParams.get("v");
+      }
+
+      const parts = url.pathname.split("/").filter(Boolean);
+
+      if (["shorts", "embed", "live"].includes(parts[0])) {
+        return parts[1] || null;
+      }
+    }
+
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function checkVideo() {
+  const value = document.getElementById("youtubeUrl").value.trim();
+  const id = getYouTubeId(value);
+  const message = document.getElementById("message");
+  const box = document.getElementById("previewBox");
+
+  if (!id || !/^[a-zA-Z0-9_-]{11}$/.test(id)) {
+    message.style.color = "#ff7777";
+    message.textContent = "Please enter a valid YouTube video URL.";
+    box.classList.add("hidden");
+    currentVideo = "";
+    return;
+  }
+
+  currentVideo = id;
+  document.getElementById("videoPreview").src =
+    "https://www.youtube-nocookie.com/embed/" + id;
+
+  box.classList.remove("hidden");
+  message.style.color = "#72e6a7";
+  message.textContent = "YouTube link recognized. Preview loaded if the video allows embedding.";
+
+  document.getElementById("planVideo").textContent = id;
+}
+
+function createPlan() {
+  if (!currentVideo) {
+    document.getElementById("planMessage").textContent =
+      "First enter and check a YouTube link.";
+    return;
+  }
+
+  const mode = document.getElementById("mode").value;
+  const count = document.getElementById("count").value;
+  const duration = document.getElementById("duration").value;
+  const quality = document.getElementById("quality").value;
+
+  document.getElementById("planMode").textContent = mode;
+  document.getElementById("planCount").textContent = count;
+  document.getElementById("planDuration").textContent = duration;
+  document.getElementById("planQuality").textContent = quality;
+
+  document.getElementById("planMessage").textContent =
+    "Production settings saved in this page. The AI clipping and rendering engine is not connected yet.";
+}
+</script>
+</body>
+  </html>
+  
