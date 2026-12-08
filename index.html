@@ -42,13 +42,15 @@ input[type=file]{padding:10px}.checkline{display:flex;align-items:flex-start;gap
 <h2>02. Public-video research</h2>
 <label for="youtubeUrl">YouTube URL</label><input id="youtubeUrl" type="url" placeholder="https://www.youtube.com/watch?v=...">
 <button class="secondary" onclick="checkVideo()">OPTIONAL: LOAD YOUTUBE PLAYER</button><div id="message"></div>
-<p class="note">Paste a YouTube link and load the player. You do not need to import files or enter timestamps. Automatic highlight detection is not connected yet.</p>
+<p class="note">Paste a YouTube link and load the player. You do not need to import files or enter timestamps. Automatic transcript retrieval is being connected.</p>
 <div id="previewBox" class="preview hidden"><div id="player"></div></div>
 <div id="playerStatus" class="note">Player not connected.</div>
 <div class="metrics"><span>Duration: <b id="videoDuration">—</b></span><span>Position: <b id="videoTime">00:00</b></span><span>Playback: <b id="playState">—</b></span></div>
 <button id="markButton" class="secondary" onclick="markMoment()" disabled>＋ MANUALLY MARK MOMENT</button>
-<div id="researchResult" class="note">Automatic highlight detection is not connected yet. The YouTube player can display the video, but this page cannot read its audio or video frames to identify highlights. The next step is connecting an authorized transcript/analysis service.</div>
+<button id="autoAnalyzeButton" onclick="fetchTranscriptAndAnalyze()">✦ AUTO-FETCH TRANSCRIPT & FIND HIGHLIGHTS</button>
+<div id="researchResult" class="note">Paste a YouTube link, load the player, then tap AUTO-FETCH. Studio X will request available captions from a third-party transcript service and rank candidate moments. No caption file or manual timestamps needed.</div>
 <div id="moments" class="note">No candidate moments yet.</div>
+<textarea id="transcript" class="hidden" aria-hidden="true"></textarea>
 </section>
 <section class="panel hidden" id="clipPanel">
 <h2>02. Full clipping studio</h2>
@@ -100,6 +102,41 @@ function renderMoments(){const root=document.getElementById("moments");root.inne
 function exportCandidatePlan(){if(!moments.length)return;const lines=["STUDIO X — CANDIDATE CLIP PLAN","Generated from timestamped transcript/notes. Review each segment before editing.",""];moments.forEach((m,i)=>{lines.push((i+1)+". "+fmt(m.start??m.time)+" – "+fmt(m.end??(m.time+30))+" | Highlight: "+fmt(m.time)+" | Score: "+(m.score??"—")+"/5");lines.push("   "+(m.label||"Candidate moment"));if(m.text)lines.push("   "+m.text);lines.push("");});const blob=new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="studio-x-candidate-clip-plan.txt";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
 function toSeconds(s){const p=s.split(":").map(Number);if(p.some(x=>!Number.isFinite(x)))return null;if(p.length===3)return p[0]*3600+p[1]*60+p[2];if(p.length===2)return p[0]*60+p[1];return null;}
 function importCaptions(){const file=document.getElementById("captionFile").files[0],status=document.getElementById("captionStatus");if(!file)return;file.text().then(raw=>{const blocks=raw.replace(/^\\uFEFF/,"").replace(/\\r/g,"").split(/\\n\\s*\\n/),entries=[];for(const block of blocks){const lines=block.split("\\n").map(x=>x.trim()).filter(Boolean);const timeLine=lines.find(x=>/\\d{1,2}:\\d{2}(?::\\d{2})?[,.]\\d{1,3}\\s*-->/.test(x));if(!timeLine)continue;const tm=timeLine.match(/(\\d{1,2}:\\d{2}(?::\\d{2})?)[,.]\\d{1,3}\\s*-->/);if(!tm)continue;const start=tm[1].split(":").length===2?"00:"+tm[1]:tm[1];const ti=lines.indexOf(timeLine);const text=lines.slice(ti+1).join(" ").replace(/<[^>]*>/g,"").replace(/&nbsp;/gi," ").replace(/&amp;/gi,"&").replace(/\\s+/g," ").trim();if(text)entries.push(start+" - "+text);}if(!entries.length){status.textContent="No caption cues found. Please use a valid SRT or WebVTT file.";return;}document.getElementById("transcript").value=entries.join("\\n");status.textContent="Imported "+entries.length+" caption lines from "+file.name+". Automatically detecting highlight timestamps…";analyzeTranscript();}).catch(()=>{status.textContent="Could not read this caption file. Try an SRT or VTT text file.";});}
+async function fetchTranscriptAndAnalyze(){
+ const input=document.getElementById("youtubeUrl").value.trim();
+ const id=getYouTubeId(input);
+ const result=document.getElementById("researchResult");
+ const button=document.getElementById("autoAnalyzeButton");
+ if(!id||!/^[a-zA-Z0-9_-]{11}$/.test(id)){
+  result.textContent="Paste a valid YouTube URL first.";
+  return;
+ }
+ button.disabled=true;
+ button.textContent="FETCHING TRANSCRIPT…";
+ result.textContent="Requesting available captions. This may take a few seconds…";
+ try{
+  const endpoint="https://api.freetranscriptapi.com/v1/transcript?video_url="+encodeURIComponent(id);
+  const response=await fetch(endpoint,{method:"GET",headers:{Accept:"application/json"}});
+  let data={};
+  try{data=await response.json();}catch(e){}
+  if(!response.ok){
+   const detail=data&&data.error&&data.error.message?data.error.message:"Transcript service returned HTTP "+response.status+".";
+   throw new Error(detail);
+  }
+  const segments=Array.isArray(data.transcript)?data.transcript:[];
+  if(!segments.length)throw new Error("No transcript was returned for this video. It may have no available captions.");
+  const lines=segments.filter(x=>x&&typeof x.text==="string"&&Number.isFinite(Number(x.start))).map(x=>fmt(Number(x.start))+" - "+x.text.trim()).filter(x=>!x.endsWith(" -"));
+  if(!lines.length)throw new Error("The transcript contained no usable timestamped lines.");
+  document.getElementById("transcript").value=lines.join("\n");
+  analyzeTranscript();
+  result.textContent="Retrieved "+lines.length+" timestamped caption lines"+(data.language?" ("+data.language+")":"")+(data.title?" from “"+data.title+"”":"")+". Candidate moments are ranked below. Review them in the player.";
+ }catch(err){
+  result.textContent="Could not retrieve captions: "+(err&&err.message?err.message:String(err))+" You can retry later; the free service has request limits.";
+ }finally{
+  button.disabled=false;
+  button.textContent="✦ AUTO-FETCH TRANSCRIPT & FIND HIGHLIGHTS";
+ }
+}
 function analyzeTranscript(){
  const lines=document.getElementById("transcript").value.split(/\n+/),found=[];
  const pattern=/^\s*[\[(]?([0-9]{1,2}:[0-9]{2}(?::[0-9]{2})?)[\])]?(?:\s*[-–—:]?\s*)(.*)$/;
