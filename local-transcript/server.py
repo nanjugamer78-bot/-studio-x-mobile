@@ -6,6 +6,7 @@ from urllib.parse import urlparse, urlencode
 from urllib.request import Request, urlopen
 
 import tempfile, re, json, sqlite3, hashlib, os
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 app = Flask(__name__)
 CORS(app)
@@ -15,17 +16,24 @@ INVIDIOUS_INSTANCES = ["https://inv.nadeko.net", "https://invidious.nerdvpn.de",
 
 def invidious_video(vid):
     errors = []
-    for base in INVIDIOUS_INSTANCES:
-        try:
-            req = Request(f"{base}/api/v1/videos/{vid}", headers={"User-Agent": "StudioX/1.0"})
-            with urlopen(req, timeout=12) as response:
-                data = json.loads(response.read().decode("utf-8"))
-            if isinstance(data.get("captions"), list):
-                return data, base
-            errors.append(f"{base}: no captions field")
-        except Exception as exc:
-            errors.append(f"{base}: {exc}")
-    raise RuntimeError("All public caption mirrors failed. " + " | ".join(errors[-3:]))
+    def fetch(base):
+        req = Request(f"{base}/api/v1/videos/{vid}", headers={"User-Agent": "Mozilla/5.0 StudioX/1.0"})
+        with urlopen(req, timeout=7) as response:
+            data = json.loads(response.read().decode("utf-8"))
+        if not isinstance(data.get("captions"), list):
+            raise RuntimeError("no captions field")
+        return data, base
+
+    # Query mirrors concurrently so one slow or dead instance cannot stall the app.
+    with ThreadPoolExecutor(max_workers=len(INVIDIOUS_INSTANCES)) as pool:
+        futures = {pool.submit(fetch, base): base for base in INVIDIOUS_INSTANCES}
+        for future in as_completed(futures, timeout=9):
+            base = futures[future]
+            try:
+                return future.result()
+            except Exception as exc:
+                errors.append(f"{base}: {exc}")
+    raise RuntimeError("Public caption mirrors unavailable. " + " | ".join(errors[-3:]))
 
 def invidious_caption(vid, lang, track_type):
     data, base = invidious_video(vid)
