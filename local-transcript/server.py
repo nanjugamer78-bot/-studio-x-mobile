@@ -2,13 +2,48 @@ from flask import Flask, request, jsonify
 from flask_cors import CORS
 from yt_dlp import YoutubeDL
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urlencode
+from urllib.request import Request, urlopen
+
 import tempfile, re, json, sqlite3, hashlib, os
 
 app = Flask(__name__)
 CORS(app)
 CACHE = Path(__file__).with_name("transcript_cache.sqlite3")
 YOUTUBE_HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be", "music.youtube.com"}
+INVIDIOUS_INSTANCES = ["https://inv.nadeko.net", "https://invidious.nerdvpn.de", "https://yt.chocolatemoo53.com", "https://invidious.tiekoetter.com", "https://invidious.f5.si"]
+
+def invidious_video(vid):
+    errors = []
+    for base in INVIDIOUS_INSTANCES:
+        try:
+            req = Request(f"{base}/api/v1/videos/{vid}", headers={"User-Agent": "StudioX/1.0"})
+            with urlopen(req, timeout=12) as response:
+                data = json.loads(response.read().decode("utf-8"))
+            if isinstance(data.get("captions"), list):
+                return data, base
+            errors.append(f"{base}: no captions field")
+        except Exception as exc:
+            errors.append(f"{base}: {exc}")
+    raise RuntimeError("All public caption mirrors failed. " + " | ".join(errors[-3:]))
+
+def invidious_caption(vid, lang, track_type):
+    data, base = invidious_video(vid)
+    tracks = data.get("captions") or []
+    def is_auto(track):
+        label = (track.get("label") or "").lower()
+        return "auto-generated" in label or "automatic" in label
+    matching = [t for t in tracks if t.get("languageCode") == lang]
+    if track_type == "auto":
+        matching = [t for t in matching if is_auto(t)]
+    elif track_type == "creator":
+        matching = [t for t in matching if not is_auto(t)]
+    if not matching:
+        raise RuntimeError(f"No {track_type} caption track found for {lang} on the mirror.")
+    label = matching[0].get("label", "")
+    req = Request(f"{base}/api/v1/captions/{vid}?{urlencode({'label': label})}", headers={"User-Agent": "StudioX/1.0"})
+    with urlopen(req, timeout=20) as response:
+        return response.read().decode("utf-8", errors="replace"), label
 
 def video_id(url):
     p = urlparse(url)
@@ -80,8 +115,16 @@ def languages():
         manual = [{"code": k, "name": (v[0].get("name") if v else k), "type": "creator"} for k,v in (info.get("subtitles") or {}).items()]
         automatic = [{"code": k, "name": (v[0].get("name") if v else k), "type": "auto-generated"} for k,v in (info.get("automatic_captions") or {}).items()]
         return jsonify({"video_id": info.get("id"), "title": info.get("title"), "manual": manual, "automatic": automatic, "languages": manual + automatic})
-    except Exception as e:
-        return jsonify({"error": str(e)}), 502
+    except Exception as primary_error:
+        try:
+            vid = video_id(request.args.get("url", ""))
+            info, mirror = invidious_video(vid)
+            tracks = info.get("captions") or []
+            manual = [{"code": t.get("languageCode"), "name": t.get("label", t.get("languageCode")), "type": "creator"} for t in tracks if t.get("languageCode") and "auto-generated" not in (t.get("label") or "").lower()]
+            automatic = [{"code": t.get("languageCode"), "name": t.get("label", t.get("languageCode")), "type": "auto-generated"} for t in tracks if t.get("languageCode") and "auto-generated" in (t.get("label") or "").lower()]
+            return jsonify({"video_id": vid, "title": info.get("title"), "manual": manual, "automatic": automatic, "languages": manual + automatic, "provider": "Invidious public mirror"})
+        except Exception as fallback_error:
+            return jsonify({"error": f"YouTube extractor failed: {primary_error}; caption mirror failed: {fallback_error}"}), 502
 
 @app.get("/transcript")
 def transcript():
@@ -118,8 +161,30 @@ def transcript():
             with db() as c:
                 c.execute("INSERT OR REPLACE INTO transcripts VALUES (?,?)", (key, json.dumps(payload, ensure_ascii=False)))
             return jsonify(payload)
-    except Exception as e:
-        return jsonify({"error": str(e)}), 502
+    except Exception as primary_error:
+        try:
+            url = request.args.get("url", "")
+            vid = video_id(url)
+            lang = request.args.get("lang", "")
+            track_type = request.args.get("type", "best")
+            key = hashlib.sha256(f"{vid}|{lang}|{track_type}".encode()).hexdigest()
+            with db() as c:
+                row = c.execute("SELECT payload FROM transcripts WHERE cache_key=?", (key,)).fetchone()
+                if row:
+                    return jsonify(json.loads(row[0]) | {"cached": True})
+            vtt, label = invidious_caption(vid, lang, track_type)
+            with tempfile.TemporaryDirectory() as td:
+                vtt_path = Path(td) / "mirror.vtt"
+                vtt_path.write_text(vtt, encoding="utf-8")
+                segments = read_vtt(vtt_path)
+            if not segments:
+                raise RuntimeError("Caption mirror returned no readable caption cues.")
+            payload = {"video_id": vid, "language": lang, "track_type": track_type, "track_label": label, "segments": segments, "cached": False, "provider": "Invidious public mirror"}
+            with db() as c:
+                c.execute("INSERT OR REPLACE INTO transcripts VALUES (?,?)", (key, json.dumps(payload, ensure_ascii=False)))
+            return jsonify(payload)
+        except Exception as fallback_error:
+            return jsonify({"error": f"YouTube extractor failed: {primary_error}; caption mirror failed: {fallback_error}"}), 502
 
 if __name__ == "__main__":
     print("Studio X local transcript engine: http://127.0.0.1:8765")
