@@ -104,7 +104,7 @@ def read_vtt(path):
 
 @app.get("/health")
 def health():
-    return jsonify({"ok": True, "engine": "local yt-dlp", "video_download": False})
+    return jsonify({"ok": True, "engine": "yt-dlp with public caption-mirror fallback", "video_download": False})
 
 @app.get("/languages")
 def languages():
