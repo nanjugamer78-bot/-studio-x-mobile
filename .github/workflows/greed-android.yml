@@ -3,7 +3,7 @@ name: Build GREED Android
 on:
   push:
     branches:
-      - greed/android-from-scratch
+      - main
     paths:
       - "GREED/**"
       - ".github/workflows/greed-android.yml"
