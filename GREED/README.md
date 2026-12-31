@@ -1,37 +1,45 @@
 # GREED — Android AI Assistant
 
-GREED is a fresh Android assistant project built with Kotlin and Jetpack Compose.
+GREED is being developed as a native Android personal assistant. You do **not** need Android Studio, a computer, or to compile source code yourself. The project is built on GitHub Actions and published as an APK artifact.
 
-## Included in this first version
+## Current working baseline
+
+- Native Kotlin + Jetpack Compose Android app.
 - Chat screen with a local demo mode.
 - Android speech recognition for voice input.
 - Android Text-to-Speech for spoken replies.
-- Optional private backend for AI responses.
-- Settings for backend URL and app access token.
-- GitHub Actions workflow that builds and uploads a debug APK.
+- Optional private AI backend.
+- Device settings for backend URL and GREED access token.
+- GitHub Actions build workflow.
 
-This is a starter version, not a finished commercial assistant.
+This baseline is not yet the complete real-time assistant. Streaming voice, camera understanding, persistent chat history, MCP tool execution, and deeper Android integrations remain development milestones. Do not assume a feature is available until it is implemented and tested.
 
-## Build using only your Android phone
-1. Open this repository on GitHub.
-2. Select branch `greed/android-from-scratch`.
-3. Open **Actions** and choose **Build GREED Android**.
-4. Select **Run workflow**.
-5. When it finishes, open the run and download the `GREED-debug-apk` artifact.
-6. Extract the ZIP and install the APK on your Android device.
+## Install GREED using only an Android phone
 
-The workflow creates the Gradle Wrapper on GitHub's hosted runner, so Android Studio is not needed on your phone.
+1. Open the [latest GREED Android build](https://github.com/nanjugamer78-bot/-studio-x-mobile/actions/workflows/greed-android.yml).
+2. Open the newest successful workflow run on the `main` branch.
+3. Scroll to **Artifacts** and download `GREED-debug-apk`.
+4. Open the downloaded ZIP in your Android file manager and extract it.
+5. Tap `android-debug.apk` and follow Android's installation prompt.
+6. Launch **GREED**.
 
-## AI connection
-GREED works in Demo mode immediately. To connect real AI responses, deploy the optional service in [server/README.md](server/README.md), then enter its HTTPS base URL and GREED access token in the app's Settings. Never put a provider API key in the app or in GitHub source files. A trusted adult should manage any provider account or billing.
+You do not need to clone the repository or run Gradle commands.
+
+## AI backend
+
+The app works in Demo mode without a backend. Real AI replies require the optional service in [server/README.md](server/README.md) to be deployed and configured. Provider credentials must remain on the server, never inside the APK or public repository. Backend hosting and provider accounts may have costs; have a trusted adult manage any account or billing.
+
+## Development
+
+The source is maintained in this repository and the APK is built in GitHub Actions. See [the Actions workflow](../.github/workflows/greed-android.yml), [dependency notes](docs/DEPENDENCIES.md), [privacy notes](PRIVACY.md), [security policy](SECURITY.md), and [roadmap](docs/ROADMAP.md).
 
 ## Project structure
+
 - `android/` — native Android application.
 - `server/` — optional Node.js backend.
-- `docs/` — dependency, privacy, and troubleshooting notes.
-- `.github/workflows/greed-android.yml` — cloud build workflow.
-
-See [DEPENDENCIES](docs/DEPENDENCIES.md), [PRIVACY](PRIVACY.md), and [SECURITY](SECURITY.md).
+- `docs/` — dependency, roadmap, and troubleshooting notes.
+- `.github/workflows/greed-android.yml` — cloud APK build.
 
 ## License
+
 MIT — see [LICENSE](LICENSE).
