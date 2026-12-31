@@ -5,17 +5,21 @@ This roadmap distinguishes the current starter baseline from features that still
 ## Current baseline
 - Native Android Compose interface.
 - Typed chat in demo mode.
-- Optional HTTP backend for non-streaming AI responses.
+- Direct NVIDIA NIM chat requests from Android (non-streaming).
+- On-device API key encryption using Android Keystore AES-GCM.
 - Android speech recognition and text-to-speech.
 - GitHub Actions debug APK build.
 
 ## Planned milestones
 
 ### 1. Core chat quality
+- Validate direct NVIDIA NIM integration on a physical Android device with a newly generated API key.
+- Add safe key rotation and a clear-key control; handle Keystore key invalidation.
 - Persistent local conversation history and clear-history controls.
 - Multiple conversations and rename/delete.
 - Retry and cancel controls, loading and error states.
 - Streaming assistant output and robust network handling.
+- Consider an optional server-proxy mode for stronger provider-key isolation.
 
 ### 2. Voice
 - Hold-to-talk and hands-free modes with explicit microphone indicators.
