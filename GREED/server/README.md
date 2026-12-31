@@ -1,23 +1,25 @@
 # GREED backend
 
-This optional Node.js service keeps the AI provider key off the Android device.
+This optional Node.js service connects GREED to NVIDIA NIM while keeping the NVIDIA API key off the Android device.
 
 ## Requirements
 - Node.js 20 or newer.
 - A backend host with private environment-variable settings.
-- A trusted adult to manage any provider account or billing.
+- An NVIDIA NIM API key from NVIDIA's API catalog.
+- A long random GREED access token for the Android app.
 
 ## Configure
 1. Copy `.env.example` to `.env` for local development.
-2. Set `OPENAI_API_KEY`, `OPENAI_MODEL`, and a long random `GREED_ACCESS_TOKEN`.
-3. Run `npm install`, then `npm start`.
-4. Check `GET /health`.
-5. In GREED Settings, enter the server's HTTPS base URL and matching GREED access token.
+2. Set `NVIDIA_API_KEY`, `NVIDIA_MODEL`, and a long random `GREED_ACCESS_TOKEN`.
+3. Keep `NVIDIA_BASE_URL` as `https://integrate.api.nvidia.com/v1` unless your NVIDIA deployment provides a different OpenAI-compatible base URL.
+4. Run `npm install`, then `npm start`.
+5. Check `GET /health`.
+6. In GREED Settings, enter the server's HTTPS base URL and matching GREED access token.
 
-For deployment, set variables in the host's private environment dashboard. Do not put secrets in source files, GitHub commits, screenshots, or public issue reports. The service requires the access token and applies basic per-IP rate limiting.
+For deployment, set variables in the host's private environment dashboard. Never put the NVIDIA key in the Android app, source files, GitHub commits, screenshots, or public issue reports. If a key has been exposed, revoke it and create a replacement before deployment. The service requires the GREED access token and applies basic per-IP rate limiting.
 
 ## API
-- `GET /health` — health check.
-- `POST /api/chat` — requires `Authorization: Bearer <GREED_ACCESS_TOKEN>` and JSON `{"message":"..." }`; returns `{"reply":"..." }`.
+- `GET /health` — health check; reports the configured provider name, not provider credentials.
+- `POST /api/chat` — requires `Authorization: Bearer <GREED_ACCESS_TOKEN>` and JSON `{"message":"..."}`; returns `{"reply":"..."}`.
 
-Messages are sent to the AI provider configured on the server. Do not send sensitive personal information.
+The service calls NVIDIA NIM's OpenAI-compatible `/chat/completions` endpoint. The default model is `meta/llama-3.3-70b-instruct`; change `NVIDIA_MODEL` to another model enabled for your NVIDIA account if needed. Messages are sent to NVIDIA for inference. Do not send sensitive personal information.
