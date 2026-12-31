@@ -8,8 +8,9 @@ GREED is being developed as a native Android personal assistant. You do **not** 
 - Chat screen with a local demo mode.
 - Android speech recognition for voice input.
 - Android Text-to-Speech for spoken replies.
-- Optional private AI backend.
-- Device settings for backend URL and GREED access token.
+- Direct NVIDIA NIM chat connection from the Android app.
+- NVIDIA API key encrypted on-device with an Android Keystore AES-GCM key.
+- Configurable NVIDIA model in Settings.
 - GitHub Actions build workflow.
 
 This baseline is not yet the complete real-time assistant. Streaming voice, camera understanding, persistent chat history, MCP tool execution, and deeper Android integrations remain development milestones. Do not assume a feature is available until it is implemented and tested.
@@ -27,7 +28,7 @@ You do not need to clone the repository or run Gradle commands.
 
 ## AI backend
 
-The app works in Demo mode without a backend. Real AI replies require the optional service in [server/README.md](server/README.md) to be deployed and configured. Provider credentials must remain on the server, never inside the APK or public repository. Backend hosting and provider accounts may have costs; have a trusted adult manage any account or billing.
+The Android app can connect directly to NVIDIA NIM over HTTPS; no Node.js server, Termux, or cloud backend is required for this mode. Open GREED → Settings, enter your NVIDIA API key, choose a supported model (default: `meta/llama-3.3-70b-instruct`), and save. The key is encrypted before it is stored in app-private preferences using an AES-GCM key held by Android Keystore. The key is still used by the app process and sent to NVIDIA with each request, so this is not equivalent to server-side secret storage; use a dedicated key, keep the device locked, and revoke the key if the device is lost. Never commit a real key to GitHub. NVIDIA account usage and model availability are subject to NVIDIA's current terms and limits. The optional Node.js backend remains available for a future server-hosted mode.
 
 ## Development
 
@@ -36,7 +37,7 @@ The source is maintained in this repository and the APK is built in GitHub Actio
 ## Project structure
 
 - `android/` — native Android application.
-- `server/` — optional Node.js backend.
+- `server/` — optional Node.js backend (not needed for direct Android mode).
 - `docs/` — dependency, roadmap, and troubleshooting notes.
 - `.github/workflows/greed-android.yml` — cloud APK build.
 
